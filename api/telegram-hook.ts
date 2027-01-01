@@ -1,43 +1,38 @@
 import { VercelRequest, VercelResponse } from "@vercel/node";
+import {  NextResponse } from "next/server"
 import { Telegraf } from "telegraf";
 
 // Environment variables
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const webhookUrl = process.env.WEBHOOK_URL;
+const BOT_TOKEN = process.env.BOT_TOKEN; // Replace with your bot token
 
-// Go to https://<url>/api/telegram-hook?setWebhook=true to set bot webhook url
-
+// Initialize the bot
 const bot = new Telegraf(BOT_TOKEN);
-
-// Handle the /start command
+// /start handler
 export async function handleStartCommand(ctx) {
   const COMMAND = "/start";
+  const channelUrl = "t.me/apexxxhpns";
+  const targetUrl = "t.me/+ZOcgFDnp5BhjOTdk";
 
-  // Welcome message with Markdown formatting
+// Welcome message with Markdown formatting
   const reply = `
-Unlock 100% Free VPN Access — No Limits, No Trials
+[Your gateway to rising higher, thinking bigger, and moving faster toward success,
+offering elite insights, high energy motivation, and wealth-driven strategies for those who refuse to settle,
+with all 2027 paying methods posted for free. Banklogs, cc methods, cashapp flips, linkables etc all for free!
 
-Enjoy fast, secure, and private VPN connections with zero cost.
-No sign-ups. No restrictions.
-
-Instantly connect to global servers
-
-Stay protected on public Wi-Fi and keep your data safe
-
-High-speed performance for smooth browsing
-
-Works on all devices — anytime, anywhere
-
-Ready to browse without borders? Get today's list below
- `;
+](${targetUrl})
+`;
 
   try {
     await ctx.reply(reply, {
       parse_mode: "Markdown",
       reply_markup: {
         inline_keyboard: [
-          [{ text: "Get Today's Socks5", callback_data: "socks_5" }],
-          [{ text: "Get Today's Socks4", callback_data: "socks_4" }],
+          [
+            {
+              text: "Join Bytely Now",
+              url: channelUrl,
+            },
+          ],
         ],
       },
     });
@@ -47,44 +42,34 @@ Ready to browse without borders? Get today's list below
   }
 }
 
-// Socks 5
-bot.action("socks_5", async (ctx) => {
-  await ctx.answerCbQuery();
-  await ctx.replyWithDocument({
-    url: "https://github.com/emerur/unlimited_bot/blob/main/socks5.txt", // Replace with your actual file URL
-    filename: "Today's socks5", // Optional: custom filename
-  });
-});
-// Socks 4
-bot.action("socks_4", async (ctx) => {
-  await ctx.answerCbQuery();
-  await ctx.replyWithDocument({
-    url: "https://github.com/emerur/unlimited_bot/blob/main/socks4.txt", // Replace with your actual file URL
-    filename: "Today's socks4", // Optional: custom filename
-  });
-});
 
 // Register the /start command handler
 bot.command("start", async (ctx) => {
   await handleStartCommand(ctx);
 });
 
-// Webhook handler
+// API route handler
 export default async (req: VercelRequest, res: VercelResponse) => {
   try {
     const { body, query } = req;
 
+    // Set webhook if requested
     if (query.setWebhook === "true") {
-      const success = await bot.telegram.setWebhook(webhookUrl);
-      // console.log("Webchook set:", webhookUrl, success);
-      return res.status(200).send("OK");
+     const webhookUrl = `${process.env.WEBHOOK_URL}`
+    await bot.telegram.setWebhook(webhookUrl)
+
+    return res.status(200).send("OK");
     }
 
-    await bot.handleUpdate(body);
+    // Handle incoming updates from Telegram  
+      await bot.handleUpdate(body);
+  
     return res.status(200).send("OK");
-  } catch (err) {
-    return res.json({ error: "Internal server error" }, { status: 500 });
+    })
+  } catch (error) {
+    return res.json({ error: "Internal server error" }, { status: 500 })
   }
 
+  // Acknowledge the request with Telegram
   // res.status(200).send("OK");
 };
